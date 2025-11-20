@@ -1,43 +1,79 @@
 import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
 
 @Component({
     selector: 'highlights-widget',
+    standalone: true,
+    imports: [CommonModule],
     template: `
-        <div id="highlights" class="py-6 px-6 lg:px-20 mx-0 my-12 lg:mx-20">
-            <div class="text-center">
-                <div class="text-surface-900 dark:text-surface-0 font-normal mb-2 text-4xl">Powerful Everywhere</div>
-                <span class="text-muted-color text-2xl">Amet consectetur adipiscing elit...</span>
-            </div>
-
-            <div class="grid grid-cols-12 gap-4 mt-20 pb-2 md:pb-20">
-                <div class="flex justify-center col-span-12 lg:col-span-6 bg-purple-100 p-0 order-1 lg:order-0" style="border-radius: 8px">
-                    <img src="https://primefaces.org/cdn/templates/sakai/landing/mockup.png" class="w-11/12" alt="mockup mobile" />
-                </div>
-
-                <div class="col-span-12 lg:col-span-6 my-auto flex flex-col lg:items-end text-center lg:text-right gap-4">
-                    <div class="flex items-center justify-center bg-purple-200 self-center lg:self-end" style="width: 4.2rem; height: 4.2rem; border-radius: 10px">
-                        <i class="pi pi-fw pi-mobile text-4xl! text-purple-700"></i>
+        <div id="how-it-works" class="py-20 px-6 lg:px-20 bg-gradient-to-b from-gray-900 to-gray-800">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center mb-16">
+                    <div class="inline-block px-4 py-2 rounded-full bg-green-500/10 border border-green-500/20 mb-4">
+                        <span class="text-green-400 text-sm font-medium">HOW IT WORKS</span>
                     </div>
-                    <div class="leading-none text-surface-900 dark:text-surface-0 text-3xl font-normal">Congue Quisque Egestas</div>
-                    <span class="text-surface-700 dark:text-surface-100 text-2xl leading-normal ml-0 md:ml-2" style="max-width: 650px"
-                        >Lectus arcu bibendum at varius vel pharetra vel turpis nunc. Eget aliquet nibh praesent tristique magna sit amet purus gravida. Sit amet mattis vulputate enim nulla aliquet.</span
-                    >
+                    <h2 class="text-4xl lg:text-5xl font-bold text-white mb-4">Start Learning in Minutes</h2>
+                    <p class="text-xl text-gray-400 max-w-2xl mx-auto">Three simple steps to transform your study experience</p>
                 </div>
-            </div>
 
-            <div class="grid grid-cols-12 gap-4 my-20 pt-2 md:pt-20">
-                <div class="col-span-12 lg:col-span-6 my-auto flex flex-col text-center lg:text-left lg:items-start gap-4">
-                    <div class="flex items-center justify-center bg-yellow-200 self-center lg:self-start" style="width: 4.2rem; height: 4.2rem; border-radius: 10px">
-                        <i class="pi pi-fw pi-desktop text-3xl! text-yellow-700"></i>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-12">
+                    <!-- Step 1 -->
+                    <div class="relative text-center">
+                        <div class="flex justify-center mb-6">
+                            <div class="relative">
+                                <div class="w-20 h-20 bg-gradient-to-br from-green-500 to-emerald-600 rounded-full flex items-center justify-center text-white text-3xl font-bold shadow-xl shadow-green-500/50">
+                                    1
+                                </div>
+                                <div class="absolute -inset-2 bg-gradient-to-br from-green-500 to-emerald-600 rounded-full opacity-20 blur-lg animate-pulse"></div>
+                            </div>
+                        </div>
+                        <h3 class="text-2xl font-bold text-white mb-3">Upload Your Materials</h3>
+                        <p class="text-gray-400 leading-relaxed">Drop your PDFs, documents, or notes. Our AI supports multiple formats and languages.</p>
                     </div>
-                    <div class="leading-none text-surface-900 dark:text-surface-0 text-3xl font-normal">Celerisque Eu Ultrices</div>
-                    <span class="text-surface-700 dark:text-surface-100 text-2xl leading-normal mr-0 md:mr-2" style="max-width: 650px"
-                        >Adipiscing commodo elit at imperdiet dui. Viverra nibh cras pulvinar mattis nunc sed blandit libero. Suspendisse in est ante in. Mauris pharetra et ultrices neque ornare aenean euismod elementum nisi.</span
-                    >
+
+                    <!-- Step 2 -->
+                    <div class="relative text-center">
+                        <div class="flex justify-center mb-6">
+                            <div class="relative">
+                                <div class="w-20 h-20 bg-gradient-to-br from-green-500 to-emerald-600 rounded-full flex items-center justify-center text-white text-3xl font-bold shadow-xl shadow-green-500/50">
+                                    2
+                                </div>
+                                <div class="absolute -inset-2 bg-gradient-to-br from-green-500 to-emerald-600 rounded-full opacity-20 blur-lg animate-pulse" style="animation-delay: 0.5s"></div>
+                            </div>
+                        </div>
+                        <h3 class="text-2xl font-bold text-white mb-3">AI Creates Your Deck</h3>
+                        <p class="text-gray-400 leading-relaxed">Watch as intelligent algorithms extract key concepts and generate comprehensive flashcards.</p>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="relative text-center">
+                        <div class="flex justify-center mb-6">
+                            <div class="relative">
+                                <div class="w-20 h-20 bg-gradient-to-br from-green-500 to-emerald-600 rounded-full flex items-center justify-center text-white text-3xl font-bold shadow-xl shadow-green-500/50">
+                                    3
+                                </div>
+                                <div class="absolute -inset-2 bg-gradient-to-br from-green-500 to-emerald-600 rounded-full opacity-20 blur-lg animate-pulse" style="animation-delay: 1s"></div>
+                            </div>
+                        </div>
+                        <h3 class="text-2xl font-bold text-white mb-3">Study & Master</h3>
+                        <p class="text-gray-400 leading-relaxed">Practice with smart study sessions that adapt to your learning pace and track your progress.</p>
+                    </div>
                 </div>
 
-                <div class="flex justify-end order-1 sm:order-2 col-span-12 lg:col-span-6 bg-yellow-100 p-0" style="border-radius: 8px">
-                    <img src="https://primefaces.org/cdn/templates/sakai/landing/mockup-desktop.png" class="w-11/12" alt="mockup" />
+                <!-- CTA Section -->
+                <div class="mt-16 text-center">
+                    <div class="bg-gray-800/50 backdrop-blur-sm rounded-3xl p-12 border border-gray-700/50">
+                        <h3 class="text-3xl font-bold text-white mb-4">Ready to Supercharge Your Learning?</h3>
+                        <p class="text-xl text-gray-400 mb-8 max-w-2xl mx-auto">Join thousands of students achieving better results with OpenDeck</p>
+                        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                            <button class="px-8 py-4 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-semibold rounded-xl shadow-xl hover:shadow-green-500/50 transition-all duration-300">
+                                Start Free Trial
+                            </button>
+                            <button class="px-8 py-4 border-2 border-green-500 text-green-400 hover:bg-green-500/10 font-semibold rounded-xl transition-all duration-300">
+                                Watch Demo
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
