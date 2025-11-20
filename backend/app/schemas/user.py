@@ -2,7 +2,7 @@
 
 from datetime import datetime
 from typing import Optional
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, ConfigDict
 from app.core.models import User
 
 
@@ -29,13 +29,12 @@ class UserUpdate(BaseModel):
 class UserResponse(UserBase):
     """Schema for user data in responses."""
 
+    model_config = ConfigDict(from_attributes=True, populate_by_name=True)
+
     id: str
-    profile_picture_url: Optional[str] = None
+    profile_picture_url: Optional[str] = Field(None, serialization_alias="profilePictureUrl")
     created_at: datetime
     updated_at: datetime
-
-    class Config:
-        from_attributes = True
 
     @classmethod
     def from_user(cls, user: "User") -> "UserResponse":

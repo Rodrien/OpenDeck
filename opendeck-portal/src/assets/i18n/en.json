@@ -24,6 +24,8 @@
     "signUp": "Sign up",
     "newUser": "New user?",
     "existingUser": "Already have an account?",
+    "orContinueWith": "or continue with",
+    "continueWithGoogle": "Continue with Google",
     "google": {
       "signIn": "Sign in with Google",
       "signUp": "Sign up with Google",

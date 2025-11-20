@@ -22,11 +22,11 @@ import { FirebaseService } from '../../services/firebase.service';
   ],
   template: `
     <div
-      class="notification-bell relative cursor-pointer"
+      class="notification-bell layout-topbar-action relative"
       (click)="togglePanel($event)"
       [class.has-notifications]="unreadCount() > 0"
     >
-      <i class="pi pi-bell text-2xl"></i>
+      <i class="pi pi-bell"></i>
       <span
         *ngIf="unreadCount() > 0"
         class="notification-badge"
@@ -44,20 +44,6 @@ import { FirebaseService } from '../../services/firebase.service';
     </p-popover>
   `,
   styles: [`
-    .notification-bell {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      transition: background-color 0.2s;
-    }
-
-    .notification-bell:hover {
-      background-color: var(--surface-hover);
-    }
-
     .notification-badge {
       position: absolute;
       top: 2px;

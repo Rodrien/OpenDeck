@@ -558,7 +558,7 @@ npm start
 # Full reset (recommended)
 docker-compose down -v
 docker-compose up -d --build
-ocker-compose exec backend python scripts/load_test_data.py)
+docker-compose exec backend python scripts/load_test_data.pyfix
 
 # Or quick restart (if no dependency changes)
 docker-compose restart backend frontend

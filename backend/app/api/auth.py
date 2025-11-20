@@ -29,7 +29,7 @@ def _user_to_response(user, request: Request) -> UserResponse:
     )
 
 
-@router.post("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
+@router.post("/register", response_model=UserResponse, response_model_by_alias=True, status_code=status.HTTP_201_CREATED)
 async def register(
     request: Request,
     user_data: UserCreate,
@@ -64,7 +64,7 @@ async def register(
         )
 
 
-@router.post("/login", response_model=TokenResponse)
+@router.post("/login", response_model=TokenResponse, response_model_by_alias=True)
 async def login(
     request: Request,
     login_data: LoginRequest,
@@ -108,7 +108,7 @@ async def login(
     )
 
 
-@router.post("/refresh", response_model=TokenResponse)
+@router.post("/refresh", response_model=TokenResponse, response_model_by_alias=True)
 async def refresh_token(
     request: Request,
     refresh_data: RefreshTokenRequest,
@@ -193,7 +193,7 @@ async def get_google_auth_url(
         )
 
 
-@router.post("/google/callback", response_model=GoogleAuthResponse)
+@router.post("/google/callback", response_model=GoogleAuthResponse, response_model_by_alias=True)
 async def google_auth_callback(
     request: Request,
     auth_data: GoogleAuthRequest,

@@ -1,6 +1,7 @@
 """User Profile API Endpoints"""
 
 import re
+import logging
 from typing import Annotated
 from fastapi import APIRouter, HTTPException, status, UploadFile, File, Request
 from fastapi.responses import FileResponse
@@ -12,6 +13,8 @@ from app.api.dependencies import CurrentUser, UserRepoDepends
 from app.services.file_storage import FileStorageService
 from app.config import settings
 from app.utils.url_helpers import build_profile_picture_url
+
+logger = logging.getLogger(__name__)
 
 
 router = APIRouter(prefix="/users", tags=["Users"])
@@ -50,7 +53,7 @@ def _user_to_response(user, request: Request) -> UserResponse:
     )
 
 
-@router.get("/me", response_model=UserResponse)
+@router.get("/me", response_model=UserResponse, response_model_by_alias=True)
 async def get_current_user_profile(
     request: Request,
     current_user: CurrentUser,
@@ -67,6 +70,7 @@ async def get_current_user_profile(
 @router.post(
     "/me/profile-picture",
     response_model=UserResponse,
+    response_model_by_alias=True,
     status_code=status.HTTP_200_OK,
 )
 @limiter.limit("5/hour")  # Rate limit: 5 uploads per hour
@@ -94,43 +98,32 @@ async def upload_profile_picture(
     # Get content type
     content_type = file.content_type or "application/octet-stream"
 
-    # Check file size before reading to avoid memory issues
-    # Seek to end to get size, then back to start
-    try:
-        await file.seek(0, 2)  # Seek to end
-        file_size = await file.tell()
-        await file.seek(0)  # Seek back to start
-
-        # Validate size before reading entire file
-        if file_size > file_storage.MAX_FILE_SIZE:
-            max_size_mb = file_storage.MAX_FILE_SIZE / (1024 * 1024)
-            raise HTTPException(
-                status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-                detail=f"File size ({file_size / (1024 * 1024):.2f}MB) exceeds maximum allowed size of {max_size_mb}MB",
-            )
-    except HTTPException:
-        raise
-    except Exception:
-        # Don't expose internal error details
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Failed to process uploaded file",
-        )
-
-    # Read file content (now we know it's within size limits)
+    # Read file content
     try:
         file_content = await file.read()
-    except Exception:
-        # Don't expose internal error details
+    except Exception as e:
+        # Log error for debugging
+        logger.error(f"Failed to read uploaded file: {str(e)}", exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Failed to read uploaded file",
+        )
+
+    # Validate file size after reading
+    file_size = len(file_content)
+    if file_size > file_storage.MAX_FILE_SIZE:
+        max_size_mb = file_storage.MAX_FILE_SIZE / (1024 * 1024)
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail=f"File size ({file_size / (1024 * 1024):.2f}MB) exceeds maximum allowed size of {max_size_mb}MB",
         )
 
     # Process and save image
     filename, error = file_storage.process_profile_picture(file_content, content_type)
 
     if error:
+        # Log the actual error for debugging
+        logger.error(f"Image processing failed: {error}")
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=error,
@@ -150,7 +143,7 @@ async def upload_profile_picture(
     return _user_to_response(updated_user, request)
 
 
-@router.delete("/me/profile-picture", response_model=UserResponse)
+@router.delete("/me/profile-picture", response_model=UserResponse, response_model_by_alias=True)
 async def delete_profile_picture(
     request: Request,
     current_user: CurrentUser,

@@ -184,6 +184,17 @@ export class AuthService {
   }
 
   /**
+   * Update current user
+   * @param user - Updated user object
+   */
+  updateCurrentUser(user: User): void {
+    // Update BehaviorSubject for reactive updates
+    this.currentUserSubject.next(user);
+    // Update localStorage to persist the change
+    localStorage.setItem(this.USER_KEY, JSON.stringify(user));
+  }
+
+  /**
    * Get current auth state
    * @returns AuthState object
    */

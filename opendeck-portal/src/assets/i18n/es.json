@@ -24,6 +24,8 @@
     "signUp": "Regístrate",
     "newUser": "¿Nuevo usuario?",
     "existingUser": "¿Ya tienes una cuenta?",
+    "orContinueWith": "o continuar con",
+    "continueWithGoogle": "Continuar con Google",
     "google": {
       "signIn": "Iniciar sesión con Google",
       "signUp": "Registrarse con Google",

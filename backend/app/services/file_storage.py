@@ -61,9 +61,11 @@ class FileStorageService:
         try:
             image = Image.open(io.BytesIO(file_content))
 
-            # Reject animated images (GIFs with multiple frames)
-            if hasattr(image, 'n_frames') and image.n_frames > 1:
-                return False, "Animated images are not supported. Please upload a static image."
+            # Reject animated images (only check formats that support animation)
+            # JPEG doesn't support animation, so we only check GIF, WebP, and PNG
+            if image.format in ('GIF', 'WEBP', 'PNG'):
+                if hasattr(image, 'n_frames') and image.n_frames > 1:
+                    return False, "Animated images are not supported. Please upload a static image."
 
             image.verify()  # Verify it's a valid image
         except Exception as e:

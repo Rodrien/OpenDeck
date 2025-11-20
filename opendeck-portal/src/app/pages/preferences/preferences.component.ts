@@ -276,8 +276,8 @@ export class PreferencesComponent implements OnInit {
                 this.imagePreview.set(null);
                 this.uploadingPicture.set(false);
 
-                // Update auth service user
-                this.authService.currentUser$.subscribe();
+                // Update auth service with new user data
+                this.authService.updateCurrentUser(updatedUser);
 
                 this.messageService.add({
                     severity: 'success',
@@ -320,6 +320,9 @@ export class PreferencesComponent implements OnInit {
                         this.userService.deleteProfilePicture().subscribe({
                             next: (updatedUser) => {
                                 this.currentUser.set(updatedUser);
+
+                                // Update auth service with new user data
+                                this.authService.updateCurrentUser(updatedUser);
 
                                 this.messageService.add({
                                     severity: 'success',
