@@ -219,8 +219,9 @@ async def update_report_status(
     Only deck owners can update the status of reports for cards in their decks.
     This ensures proper authorization for report management.
 
-    Uses an optimized JOIN query to fetch report, card, and deck information in a
-    single database query, avoiding the N+1 query problem.
+    Uses an optimized JOIN query with SELECT FOR UPDATE to fetch report, card,
+    and deck information in a single database query, avoiding the N+1 query problem
+    and preventing race conditions through row-level locking.
 
     Args:
         report_id: ID of the report to update
@@ -236,8 +237,10 @@ async def update_report_status(
     Raises:
         HTTPException: If report not found or user is not authorized
     """
-    # Get report with card and deck information in a single query (avoids N+1 problem)
-    result = report_repo.get_with_card_and_deck(str(report_id))
+    # Get report with card and deck information in a single query with row lock
+    # The lock_for_update=True parameter uses SELECT FOR UPDATE to prevent
+    # race conditions when multiple requests attempt to update the same report
+    result = report_repo.get_with_card_and_deck(str(report_id), lock_for_update=True)
     if not result:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -247,6 +250,8 @@ async def update_report_status(
     report, deck_user_id = result
 
     # Verify user is the deck owner
+    # This check happens within the same transaction as the row lock,
+    # preventing TOCTOU (Time-of-Check to Time-of-Use) vulnerabilities
     if deck_user_id != current_user.id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,

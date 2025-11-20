@@ -11,6 +11,7 @@ from app.schemas.user import UserResponse
 from app.api.dependencies import CurrentUser, UserRepoDepends
 from app.services.file_storage import FileStorageService
 from app.config import settings
+from app.utils.url_helpers import build_profile_picture_url
 
 
 router = APIRouter(prefix="/users", tags=["Users"])
@@ -27,28 +28,6 @@ PROFILE_PICTURE_FILENAME_PATTERN = re.compile(
 )
 
 
-def _build_profile_picture_url(request: Request, filename: str | None) -> str | None:
-    """
-    Build full URL for profile picture using configured base URL.
-
-    Uses settings.base_url instead of request.base_url to prevent
-    Host header manipulation attacks.
-
-    Args:
-        request: FastAPI request object (unused, kept for compatibility)
-        filename: Profile picture filename
-
-    Returns:
-        Full URL to profile picture or None if no filename
-    """
-    if not filename:
-        return None
-
-    # Use configured base URL instead of request.base_url for security
-    base_url = settings.base_url.rstrip("/")
-    return f"{base_url}/api/v1/users/profile-picture/{filename}"
-
-
 def _user_to_response(user, request: Request) -> UserResponse:
     """
     Convert User domain model to UserResponse with profile picture URL.
@@ -60,7 +39,7 @@ def _user_to_response(user, request: Request) -> UserResponse:
     Returns:
         UserResponse with profile_picture_url
     """
-    profile_picture_url = _build_profile_picture_url(request, user.profile_picture)
+    profile_picture_url = build_profile_picture_url(request, user.profile_picture)
     return UserResponse(
         id=user.id,
         email=user.email,
@@ -225,6 +204,10 @@ async def get_profile_picture(
     before serving it. This prevents enumeration attacks where attackers could
     try to guess profile picture filenames.
 
+    Security: Returns consistent 404 response for all failure cases (invalid format,
+    user doesn't exist, or file missing) to prevent attackers from distinguishing
+    between them and conducting enumeration attacks.
+
     Args:
         filename: Name of the profile picture file
         user_repo: User repository for database lookup
@@ -233,13 +216,14 @@ async def get_profile_picture(
         Image file with appropriate cache headers
 
     Raises:
-        HTTPException: If file not found, invalid format, or doesn't belong to a user
+        HTTPException: Always returns 404 for any failure to prevent enumeration
     """
     # Validate filename format (UUID + extension)
+    # Return 404 instead of 400 to prevent enumeration
     if not PROFILE_PICTURE_FILENAME_PATTERN.match(filename):
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Invalid profile picture filename format",
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Profile picture not found",
         )
 
     # Verify filename belongs to an actual user (prevents enumeration)
@@ -259,6 +243,7 @@ async def get_profile_picture(
     file_path = file_storage.get_file_path(safe_filename)
 
     if not file_path:
+        # Consistent 404 response even if file is missing from storage
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Profile picture not found",

@@ -1599,7 +1599,9 @@ class PostgresCardReportRepo:
         model = self.session.query(CardReportModel).filter_by(id=report_id).first()
         return self._to_domain(model) if model else None
 
-    def get_with_card_and_deck(self, report_id: str) -> Optional[tuple[CardReport, str]]:
+    def get_with_card_and_deck(
+        self, report_id: str, lock_for_update: bool = False
+    ) -> Optional[tuple[CardReport, str]]:
         """
         Get report by ID with card and deck information using a single JOIN query.
 
@@ -1608,18 +1610,25 @@ class PostgresCardReportRepo:
 
         Args:
             report_id: ID of the report to fetch
+            lock_for_update: If True, locks the report row with SELECT FOR UPDATE
+                           to prevent concurrent modifications (for update operations)
 
         Returns:
             Tuple of (CardReport, deck_user_id) or None if report not found
             The deck_user_id can be used to verify ownership without additional queries
         """
-        result = (
+        query = (
             self.session.query(CardReportModel, DeckModel.user_id)
             .join(CardModel, CardReportModel.card_id == CardModel.id)
             .join(DeckModel, CardModel.deck_id == DeckModel.id)
             .filter(CardReportModel.id == report_id)
-            .first()
         )
+
+        # Add row lock if requested (for update operations)
+        if lock_for_update:
+            query = query.with_for_update()
+
+        result = query.first()
 
         if not result:
             return None
@@ -1683,8 +1692,33 @@ class PostgresCardReportRepo:
         status: ReportStatus,
         reviewed_by: Optional[str] = None,
     ) -> CardReport:
-        """Update report status and mark as reviewed."""
-        model = self.session.query(CardReportModel).filter_by(id=report_id).first()
+        """
+        Update report status and mark as reviewed.
+
+        Uses SELECT FOR UPDATE to prevent race conditions when multiple
+        requests attempt to update the same report simultaneously.
+        The row lock is held until the transaction commits.
+
+        Args:
+            report_id: ID of the report to update
+            status: New status for the report
+            reviewed_by: Optional user ID who reviewed the report
+
+        Returns:
+            Updated report domain model
+
+        Raises:
+            ValueError: If report not found
+        """
+        # Use SELECT FOR UPDATE to lock the row and prevent race conditions
+        # The lock is held until the transaction commits
+        model = (
+            self.session.query(CardReportModel)
+            .filter_by(id=report_id)
+            .with_for_update()
+            .first()
+        )
+
         if not model:
             raise ValueError(f"Report {report_id} not found")
 

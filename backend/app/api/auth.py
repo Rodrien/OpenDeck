@@ -10,35 +10,15 @@ from app.api.dependencies import AuthServiceDepends, get_user_repo
 from app.config import settings
 from app.services.google_oauth_service import GoogleOAuthService
 from app.db.base import get_db
+from app.utils.url_helpers import build_profile_picture_url
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
 
-def _build_profile_picture_url(request: Request, filename: str | None) -> str | None:
-    """
-    Build full URL for profile picture using configured base URL.
-
-    Uses settings.base_url instead of request.base_url to prevent
-    Host header manipulation attacks.
-
-    Args:
-        request: FastAPI request object (unused, kept for compatibility)
-        filename: Profile picture filename
-
-    Returns:
-        Full URL to profile picture or None if no filename
-    """
-    if not filename:
-        return None
-    # Use configured base URL instead of request.base_url for security
-    base_url = settings.base_url.rstrip("/")
-    return f"{base_url}/api/v1/users/profile-picture/{filename}"
-
-
 def _user_to_response(user, request: Request) -> UserResponse:
     """Convert User domain model to UserResponse with profile picture URL."""
-    profile_picture_url = _build_profile_picture_url(request, user.profile_picture)
+    profile_picture_url = build_profile_picture_url(request, user.profile_picture)
     return UserResponse(
         id=user.id,
         email=user.email,
@@ -250,7 +230,7 @@ async def google_auth_callback(
             pass
         else:
             # Build internal profile picture URL if needed
-            user.profile_picture_url = _build_profile_picture_url(request, user.profile_picture_url)
+            user.profile_picture_url = build_profile_picture_url(request, user.profile_picture_url)
         
         return auth_response
         

@@ -150,14 +150,18 @@ class GoogleOAuthService:
         """
         Get user information from Google using access token.
 
+        Validates that the email is verified by Google and that all required
+        scopes were granted before returning user information.
+
         Args:
             access_token: Google OAuth access token
 
         Returns:
-            Google user information
+            Google user information with verified email
 
         Raises:
-            HTTPException: If user info retrieval fails
+            HTTPException: If user info retrieval fails, email is not verified,
+                          or required scopes are missing
         """
         try:
             # Get user info from Google API
@@ -179,8 +183,17 @@ class GoogleOAuthService:
                 verified_email=user_data.get("verified_email", False)
             )
 
+            # Validate required fields
             if not google_user.email or not google_user.id:
                 raise ValueError("Invalid user data received from Google")
+
+            # Validate email is verified by Google
+            if not google_user.verified_email:
+                logger.warning(f"Attempted login with unverified Google email: {google_user.email}")
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="Email address is not verified by Google. Please verify your email and try again."
+                )
 
             logger.info(f"Retrieved user info for Google user: {google_user.email}")
             return google_user
@@ -245,11 +258,37 @@ class GoogleOAuthService:
                 # Email already exists - check authentication method
                 if email_user.oauth_provider is None:
                     # Local account (email + password registration)
-                    logger.warning(f"Email {google_user.email} already registered as local account")
-                    raise HTTPException(
-                        status_code=status.HTTP_409_CONFLICT,
-                        detail="An account with this email already exists. Please sign in with your password."
+                    # Automatically link Google account if email is verified
+                    if not google_user.verified_email:
+                        logger.warning(
+                            f"Email {google_user.email} exists as local account but Google email not verified"
+                        )
+                        raise HTTPException(
+                            status_code=status.HTTP_400_BAD_REQUEST,
+                            detail="Cannot link account: Google email address is not verified."
+                        )
+
+                    # Link Google OAuth to existing local account
+                    logger.info(f"Linking Google OAuth to existing local account: {google_user.email}")
+                    email_user.oauth_provider = "google"
+                    email_user.oauth_id = google_user.id
+                    # Optionally update profile picture if user doesn't have one
+                    if not email_user.profile_picture and google_user.picture:
+                        email_user.profile_picture = google_user.picture
+
+                    # Update the user in database
+                    updated_user = self.user_repo.update(email_user)
+
+                    # Generate JWT tokens for the linked account
+                    jwt_tokens = self.auth_service.create_tokens(updated_user)
+                    user_response = UserResponse.from_user(updated_user)
+
+                    return GoogleAuthResponse(
+                        access_token=jwt_tokens["access_token"],
+                        refresh_token=jwt_tokens["refresh_token"],
+                        user=user_response
                     )
+
                 elif email_user.oauth_provider != "google":
                     # Different OAuth provider
                     logger.warning(f"Email {google_user.email} already registered with {email_user.oauth_provider}")

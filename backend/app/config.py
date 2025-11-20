@@ -98,8 +98,10 @@ class Settings(BaseSettings):
     allowed_file_types: str = "pdf,docx,pptx,txt"
 
     # File Upload Configuration (Profile Pictures, etc.)
-    upload_dir: str = "/app/storage/uploads"
-    profile_pictures_dir: str = "/app/storage/uploads/profile_pictures"
+    # Use persistent directory that survives reboots
+    # In production, mount a persistent volume to this path
+    upload_dir: str = "./storage/uploads"
+    profile_pictures_dir: str = "./storage/uploads/profile_pictures"
     profile_picture_max_size_mb: int = 5
     profile_picture_width: int = 200
     profile_picture_height: int = 200
